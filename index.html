@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="profileModal" class="modal-overlay">
+      <div class="modal-box">
+        <div style="font-size: 2.2rem; margin-bottom: 0.7rem">👋</div>
+        <div class="modal-title">
+          Welcome to <span style="color: var(--teal)">EduFocus</span>
+        </div>
+        <div class="modal-subtitle">
+          Set up your student profile to unlock your personalised dashboard.
+        </div>
+        <div class="modal-input-group">
+          <label class="modal-label" for="profileName">Your Name</label>
+          <input
+            class="modal-input"
+            type="text"
+            id="profileName"
+            placeholder="e.g. Aryan Sharma"
+            onkeydown="if (event.key === 'Enter') submitProfile();"
+          />
+          <div class="modal-error" id="nameError">Name cannot be empty.</div>
+        </div>
+        <div class="modal-input-group">
+          <label class="modal-label" for="profileHours"
+            >Target Study Hours / Day</label
+          >
+          <input
+            class="modal-input"
+            type="number"
+            id="profileHours"
+            placeholder="e.g. 6"
+            min="1"
+            max="24"
+            step="0.5"
+            onkeydown="if (event.key === 'Enter') submitProfile();"
+          />
+          <div class="modal-error" id="hoursError">
+            Please enter at least 1 hour.
+          </div>
+        </div>
+        <button
+          class="btn btn-teal"
+          style="
+            width: 100%;
+            justify-content: center;
+            padding: 0.85rem;
+            margin-top: 0.4rem;
+            font-size: 0.9rem;
+          "
+          onclick="submitProfile()"
+        >
+          Start My Session
+        </button>
+      </div>
+    </div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div id="toast"></div>
+    <div class="wrapper">
+      <header>
+        <div class="logo" onclick="switchTab('home')">
+          <div class="logo-icon">🎓</div>
+          <div>
+            <div class="logo-text">Edu<span>Focus</span></div>
+            <div id="headerGreeting"></div>
+          </div>
+        </div>
+        <div class="header-badge">
+          <span class="live-dot"></span> SESSION ACTIVE
+        </div>
+      </header>
+      <div class="nav-tabs" id="navTabs">
+        <button class="nav-tab active" onclick="switchTab('home')">
+          Focus
+        </button>
+        <button class="nav-tab" onclick="switchTab('planner')">Planner</button>
+        <button class="nav-tab" onclick="switchTab('review')">Review</button>
+        <button class="nav-tab" onclick="switchTab('tips')">Tips</button>
+      </div>
+      <div id="home" class="section active">
+        <div class="streak-banner">
+          <div class="streak-fire">🔥</div>
+          <div>
+            <div style="font-weight: 700; font-size: 0.9rem">
+              Study Streak: <strong id="streakCount">0 days</strong>
+            </div>
+            <div style="font-size: 0.72rem; color: var(--muted)">
+              Keep it up — consistency is the key to mastery
+            </div>
+          </div>
+          <div style="margin-left: auto; text-align: right">
+            <div style="font-size: 0.65rem; color: var(--muted)">
+              📅 SESSIONS TODAY
+            </div>
+            <div
+              style="
+                font-family: var(--font-mono);
+                font-size: 1.1rem;
+                color: var(--yellow);
+              "
+              id="sessionsTodayCount"
+            >
+              0
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">⏱ Focus Timer</div>
+          <div class="timer-ring-wrap">
+            <svg class="ring" width="180" height="180" viewBox="0 0 180 180">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#2dd4bf" />
+                  <stop offset="100%" stop-color="#22c55e" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="90" cy="90" r="80" />
+              <circle class="ring-fill" id="timerRing" cx="90" cy="90" r="80" />
+            </svg>
+          </div>
+          <div class="timer-hero">
+            <div class="timer-label">ELAPSED TIME</div>
+            <div class="timer-display" id="timerDisplay">00:00</div>
+            <div class="timer-sub" id="timerSub">
+              Ready to begin your session
+            </div>
+          </div>
+          <div class="timer-btn-row">
+            <button class="btn btn-teal" id="startBtn" onclick="startTimer()">
+              ▶ Start
+            </button>
+            <button
+              class="btn btn-ghost"
+              id="stopBtn"
+              onclick="stopTimer()"
+              disabled
+            >
+              ■ Stop
+            </button>
+            <button class="btn btn-outline" onclick="showScore()">
+              Show Score
+            </button>
+            <button class="btn btn-outline" onclick="resetSession()">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Live Session Stats</div>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-icon">⏱</div>
+              <div class="stat-val" id="focusTime">0s</div>
+              <div class="stat-name">Focus Time</div>
+            </div>
+          </div>
+          <div class="score-section" id="scoreSection" style="display: none">
+            <div class="divider"></div>
+            <div class="card-title">Focus Score</div>
+            <div class="score-row">
+              <div class="score-num" id="scoreNum">0</div>
+              <div class="score-grade" id="scoreGrade"></div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="scoreFill"></div>
+            </div>
+            <div
+              style="
+                font-size: 0.75rem;
+                color: var(--muted);
+                margin-top: 0.5rem;
+              "
+              id="scoreFeedback"
+            ></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Today's Motivation</div>
+          <div class="quote-card">
+            <div class="quote-mark">"</div>
+            <div class="quote-text" id="quoteText"></div>
+            <div class="quote-author" id="quoteAuthor"></div>
+          </div>
+          <div style="margin-top: 0.8rem; text-align: right">
+            <button
+              class="btn btn-outline"
+              onclick="newQuote()"
+              style="font-size: 0.74rem; padding: 0.45rem 1rem"
+            >
+              ↻ New Quote
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              flex-wrap: wrap;
+              gap: 0.6rem;
+              margin-bottom: 0.8rem;
+            "
+          >
+            <div class="card-title" style="margin-bottom: 0">
+              Session History
+            </div>
+            <div style="display: flex; gap: 0.4rem" id="sortBtnRow">
+              <button class="sort-btn" onclick="clearHistory()">Clear</button>
+              <button
+                class="sort-btn active-sort"
+                id="sortNewestBtn"
+                onclick="sortHistory('newest')"
+              >
+                Newest
+              </button>
+              <button
+                class="sort-btn"
+                id="sortScoreBtn"
+                onclick="sortHistory('score')"
+              >
+                By Score
+              </button>
+            </div>
+          </div>
+          <div id="historyList">
+            <div class="empty-state">
+              <div class="empty-icon">📭</div>
+              No sessions recorded yet. Start your first session!
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="planner" class="section">
+        <div class="step-indicator" id="stepIndicator">
+          <div class="step-dot active" id="dot1">1</div>
+          <div class="step-line" id="line1"></div>
+          <div class="step-dot" id="dot2">2</div>
+          <div class="step-line" id="line2"></div>
+          <div class="step-dot" id="dot3">3</div>
+        </div>
+        <div id="step1" class="card">
+          <div class="card-title">Step 1 — Add Your Subjects</div>
+          <div class="input-row">
+            <input
+              type="text"
+              id="subjectInput"
+              placeholder="e.g. Mathematics"
+              onkeydown="if (event.key === 'Enter') addSubject();"
+            />
+            <select id="difficultySelect">
+              <option value="easy">✅ Easy</option>
+              <option value="medium" selected>⚡ Medium</option>
+              <option value="hard">🔥 Hard</option>
+            </select>
+            <button class="btn btn-teal" onclick="addSubject()">＋ Add</button>
+          </div>
+          <div class="subject-list" id="subjectTagList">
+            <div class="empty-state" id="subjectEmptyState">
+              <div class="empty-icon">📭</div>
+              Add at least one subject to continue
+            </div>
+          </div>
+          <div style="margin-top: 1.2rem; text-align: right">
+            <button
+              class="btn btn-green"
+              onclick="goToStep2()"
+              id="step1NextBtn"
+              disabled
+            >
+              Continue →
+            </button>
+          </div>
+        </div>
+        <div id="step2" class="card" style="display: none">
+          <div class="card-title">Step 2 — Mark Your Weak Subjects</div>
+          <p
+            style="font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem"
+          >
+            Weak subjects get 2 hrs/day · Strong subjects get 1 hr/day
+          </p>
+          <div id="weakSubjectList"></div>
+          <div
+            style="
+              display: flex;
+              gap: 0.7rem;
+              justify-content: flex-end;
+              margin-top: 1.2rem;
+              flex-wrap: wrap;
+            "
+          >
+            <button class="btn btn-outline" onclick="goBackStep1()">
+              ← Back
+            </button>
+            <button class="btn btn-green" onclick="generatePlan()">
+              Generate Plan
+            </button>
+          </div>
+        </div>
+        <div id="step3" class="card" style="display: none">
+          <div class="card-title">Step 3 — Your Personalised Study Plan</div>
+          <div id="planList"></div>
+          <div class="divider"></div>
+          <div
+            style="
+              display: flex;
+              gap: 0.7rem;
+              flex-wrap: wrap;
+              align-items: center;
+            "
+          >
+            <div
+              style="flex: 1; font-size: 0.78rem; color: var(--muted)"
+              id="planSummary"
+            ></div>
+            <button class="btn btn-teal" onclick="goToReview()">
+              Go to Review →
+            </button>
+            <button class="btn btn-outline" onclick="resetPlanner()">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="review" class="section">
+        <div class="card" id="reviewCard">
+          <div class="card-title">
+            📋 Daily Review — Mark Completed Subjects
+          </div>
+          <div id="reviewList">
+            <div class="empty-state">
+              <div class="empty-icon">📭</div>
+              Complete the Study Planner first to unlock Daily Review.
+            </div>
+          </div>
+          <div id="reviewForm" style="display: none">
+            <div class="divider"></div>
+            <div class="card-title">📄 Notebook Proof Upload</div>
+            <p
+              style="
+                font-size: 0.78rem;
+                color: var(--muted);
+                margin-bottom: 0.8rem;
+              "
+            >
+              Upload a photo/scan of your notes as proof of study.
+            </p>
+            <input type="file" id="notebookFile" accept="image/*,.pdf" />
+            <div
+              style="
+                margin-top: 1.2rem;
+                display: flex;
+                gap: 0.7rem;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+              "
+            >
+              <button class="btn btn-outline" onclick="selectAllReview()">
+                ✓ Select All
+              </button>
+              <button class="btn btn-green" onclick="submitReview()">
+                Submit Report
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="reportOut" style="display: none"></div>
+        <div id="jsonSection" style="display: none">
+          <div class="card">
+            <div class="card-title">JSON Report (Console Output)</div>
+            <p
+              style="
+                font-size: 0.75rem;
+                color: var(--muted);
+                margin-bottom: 0.6rem;
+              "
+            >
+              JSON.stringify() output — also logged to the browser console
+              (F12).
+            </p>
+            <div class="json-viewer" id="jsonViewer"></div>
+          </div>
+        </div>
+      </div>
+      <div id="tips" class="section">
+        <div class="card">
+          <div class="card-title">Evidence-Based Study Tips</div>
+          <div class="tip-grid" id="tipGrid"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Random Tip of the Moment</div>
+          <div class="quote-card" id="randomTipBox">
+            <div
+              class="quote-text"
+              id="randomTipText"
+              style="font-style: normal"
+            ></div>
+          </div>
+          <div style="margin-top: 0.8rem; text-align: right">
+            <button
+              class="btn btn-outline"
+              onclick="showRandomTip()"
+              style="font-size: 0.74rem; padding: 0.45rem 1rem"
+            >
+              ↻ Another Tip
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Pomodoro Calculator</div>
+          <p
+            style="
+              font-size: 0.78rem;
+              color: var(--muted);
+              margin-bottom: 0.8rem;
+            "
+          >
+            Enter your total study hours to get a Pomodoro breakdown.
+          </p>
+          <div class="input-row">
+            <input
+              type="number"
+              id="pomodoroHours"
+              placeholder="Study hours (e.g. 3)"
+              min="0.5"
+              max="12"
+              step="0.5"
+            />
+            <button class="btn btn-teal" onclick="calcPomodoro()">
+              Calculate
+            </button>
+          </div>
+          <div
+            id="pomodoroResult"
+            style="display: none"
+            class="quote-card"
+            style="margin-top: 0.8rem"
+          ></div>
+          <div class="divider"></div>
+          <div class="card-title">Active Pomodoro Timer</div>
+          <p
+            style="font-size: 0.78rem; color: var(--muted); margin-bottom: 1rem"
+          >
+            Start a live 25-minute countdown. A BOM
+            <code
+              style="
+                color: var(--teal);
+                background: rgba(45, 212, 191, 0.1);
+                padding: 0.1rem 0.4rem;
+                border-radius: 4px;
+                font-size: 0.72rem;
+              "
+              >window.alert()</code
+            >
+            fires when the session completes.
+          </p>
+          <div
+            id="pomodoroTimerWrap"
+            style="display: none; text-align: center; margin-bottom: 1.2rem"
+          >
+            <div class="pomo-timer-display" id="pomodoroTimerDisplay">
+              25:00
+            </div>
+            <div
+              style="
+                font-size: 0.65rem;
+                letter-spacing: 0.14em;
+                color: var(--muted);
+                margin-top: 0.3rem;
+                text-transform: uppercase;
+              "
+            >
+              Pomodoro Countdown
+            </div>
+            <div class="pomo-progress-track">
+              <div class="pomo-progress-fill" id="pomodoroProgressFill"></div>
+            </div>
+          </div>
+          <div
+            style="
+              display: flex;
+              gap: 0.7rem;
+              flex-wrap: wrap;
+              align-items: center;
+            "
+          >
+            <button
+              class="btn btn-teal"
+              id="startPomodoroBtn"
+              onclick="startPomodoro()"
+            >
+              ▶ Start 25-Min Pomodoro
+            </button>
+            <button
+              class="btn btn-ghost"
+              id="stopPomodoroBtn"
+              onclick="stopPomodoro()"
+              disabled
+            >
+              ■ Stop
+            </button>
+            <div
+              id="pomodoroStatus"
+              style="
+                font-size: 0.75rem;
+                color: var(--muted);
+                font-family: var(--font-mono);
+              "
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
